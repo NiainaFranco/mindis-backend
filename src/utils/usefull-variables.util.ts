@@ -1,2 +1,2 @@
 //bycript salt used in the app
-export const BCRYPT_SALT = process.env["BCRYPT_SALT"] || 20;
+export const BCRYPT_SALT = process.env["BCRYPT_SALT"] || 10;

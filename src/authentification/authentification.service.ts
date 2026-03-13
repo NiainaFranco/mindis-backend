@@ -27,15 +27,15 @@ export class AuthentificationService {
         return isPasswordCorrect ? user : null;
     }
     async whoami(args: {
-        jwtToken: string
-    }){
-        const {jwtToken} = args
-        const authentifiedUser = await this.jwtService.verifyAsync<AuthentifiedUserDto>(jwtToken);
-        return this.prisma.user.findUnique({
+        decodedJwt: AuthentifiedUserDto
+    }) {
+        const {decodedJwt} = args
+        const foundUser = await this.prisma.user.count({
             where: {
-                id: authentifiedUser.id
+                id: decodedJwt.id
             }
         });
+        return foundUser === 1 ? decodedJwt : null; 
     }
     logout(){
 
@@ -46,10 +46,12 @@ export class AuthentificationService {
         role?: Role
     }){
         const {email, password, role} = args
+        const cryptedPassword = await bcrypt.hash(password, BCRYPT_SALT);
+        console.log(cryptedPassword)
         const createdUser = await this.prisma.user.create({
             data: {
                 email: email, 
-                password: await bcrypt.hash(password, BCRYPT_SALT),
+                password: cryptedPassword,
                 role: role || "MANAGER"
             }
         })

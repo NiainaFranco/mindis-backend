@@ -17,14 +17,14 @@ export class AuthentificationController {
         if(!user){
             throw new NotFoundException("user not found");
         }
-        const jwtToken = await this.jwtService.sign(user)
+        const jwtToken = this.jwtService.sign(user, {secret: this.configService.get("JWT_SECRET_KEY")})
         res.cookie('jwt', jwtToken, {
           httpOnly: true,
           secure: this.configService.get('NODE_ENV') === 'PROD',
         //   sameSite: 'lax',
-          maxAge: 3600000,
+        //   maxAge: 3600000,
         });
-        return {message: "login success"}
+        return res.status(200).json({message: "login success"});
     }
     @UseGuards(AuthGuard('jwt'))
     @Get("/whoami")
@@ -39,7 +39,7 @@ export class AuthentificationController {
     logout(){
         
     }
-    @UseGuards(AuthGuard('jwt'))
+    // @UseGuards(AuthGuard('jwt'))
     @Post("/register")
     register(@Body() createUserDTO: CreateUserDTO){
         const createdUser = this.authentificationService.register(createUserDTO)

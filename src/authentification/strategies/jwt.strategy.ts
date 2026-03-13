@@ -1,9 +1,10 @@
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { AuthentificationService } from '../authentification.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { type Request } from 'express';
+import { AuthentifiedUserDto } from '../dto/authentified-user.dto';
 
 
 function cookieExtractor (req: Request) {
@@ -11,7 +12,8 @@ function cookieExtractor (req: Request) {
   if(!jwtToken){
     throw new UnauthorizedException("Token not provided.");
   }
-  return jwtToken
+ return jwtToken
+  
 }
 
 @Injectable()
@@ -19,15 +21,14 @@ export class JWTStrategy extends PassportStrategy(Strategy) {
   constructor(private authService: AuthentificationService, private configService: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        cookieExtractor
+        cookieExtractor,
       ]),
-      secretOrKey: configService.get("JWT_SECRET_KEY"),
-      secretOrKeyProvider: ()=>{return null}
+      secretOrKey: configService.get("JWT_SECRET_KEY") || "something"
     });
   }
 
-  async validate(token: string): Promise<any> {
-    const authentifiedUser = await this.authService.whoami({jwtToken: token});
+  async validate(decodedJWT: AuthentifiedUserDto): Promise<any> {
+    const authentifiedUser = await this.authService.whoami({decodedJwt: decodedJWT});
     if (!authentifiedUser) {
       throw new UnauthorizedException();
     }
