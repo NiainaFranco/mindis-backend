@@ -1,8 +1,9 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Req, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpException, NotFoundException, Post, Req, Res } from '@nestjs/common';
 import { AuthentificationService } from './authentification.service';
 import { LoginUserDto } from './dto/login-user.dto';
 import { type Request, type Response } from 'express';
 import { ConfigService } from '@nestjs/config';
+import { CreateUserDTO } from './dto/create-user.dto';
 
 @Controller('authentification')
 export class AuthentificationController {
@@ -43,7 +44,11 @@ export class AuthentificationController {
         
     }
     @Post("/register")
-    register(){
-        
+    register(@Body() createUserDTO: CreateUserDTO){
+        const createdUser = this.authentificationService.register(createUserDTO)
+        if(!createdUser){
+            throw new HttpException("could not create user, if this error occurs often, check on the devs.", 500)
+        }
+        return createdUser;
     }
 }
