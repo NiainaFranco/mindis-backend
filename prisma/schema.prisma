@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role{
+  ADMIN
+  MANAGER
+}
+
+model User{
+  id String @default(uuid()) @id 
+  email String @unique
+  password String
+  role Role @default(MANAGER)
+}
+
+model Order{
+  id String @default(uuid()) @id 
+  name String
+  contact String
+  dueDate DateTime?
+  validationDate DateTime?
+  deliveryDate DateTime?
+  location String
+  updatedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+  products ProductOrder[] @relation("productOrderHaveOneOrder")
+}
+
+model Product{
+  id String @default(uuid()) @id 
+  name String
+  description String
+  thumbnail String?
+  price Int
+  updatedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+  productRibonColorPresentation ProductRibonColorPresentation[] @relation("productRibonColorPresentationHaveOneProduct")
+}
+
+model ProductOrder {
+  id String @default(uuid()) @id 
+  productNumber Int
+  productRibonColorPresentationId String
+  productRibonColorPresentation ProductRibonColorPresentation @relation("productRibonColorPresentationBelongToOneProductOrder", fields: [productRibonColorPresentationId], references: [id])
+  orderId String
+  order Order @relation("productOrderHaveOneOrder",fields: [orderId], references: [id])
+}
+
+model ProductRibonColorPresentation{
+  id String @default(uuid()) @id 
+  image String?
+  productId String
+  product Product @relation("productRibonColorPresentationHaveOneProduct", fields: [productId], references: [id])
+  ribonColorSetId String
+  ribonColorSet RibonColorSet @relation("productRibonColorPresentationHaveOneRibonColorSet", fields: [ribonColorSetId], references: [id])
+  productOrder ProductOrder[] @relation("productRibonColorPresentationBelongToOneProductOrder")
+}
+
+model RibonColorSet{
+  id String @default(uuid()) @id 
+  name String
+  updatedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+  ribonColors RibonColor[] 
+  productRibonColorPresentations ProductRibonColorPresentation[] @relation("productRibonColorPresentationHaveOneRibonColorSet")
+}
+
+model RibonColor{
+  id String @default(uuid()) @id 
+  color String
+  name String
+  updatedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+  ribonColorSets RibonColorSet[]
+}
