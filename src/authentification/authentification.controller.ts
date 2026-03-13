@@ -1,25 +1,24 @@
-import { BadRequestException, Body, Controller, Get, HttpException, NotFoundException, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpException, NotFoundException, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { AuthentificationService } from './authentification.service';
-import { LoginUserDto } from './dto/login-user.dto';
 import { type Request, type Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { CreateUserDTO } from './dto/create-user.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { JwtService } from '@nestjs/jwt';
 
 @Controller('authentification')
 export class AuthentificationController {
-    constructor(private authentificationService: AuthentificationService, private readonly configService: ConfigService ){
-
-    }
+    constructor(private authentificationService: AuthentificationService, private readonly configService: ConfigService, private jwtService:JwtService){ }
+    
+    @UseGuards(AuthGuard('local'))
     @Post("/login")
-    async login(@Body() loginUserDto: LoginUserDto, @Res() res: Response){
-        const JwtToken = this.authentificationService.login({
-            email: loginUserDto.email,
-            password: loginUserDto.password
-        })
-        if(!JwtToken){
-            throw new NotFoundException("User not found.")
+    async login(@Req() req: Request, @Res() res: Response){
+        const user = req.user;
+        if(!user){
+            throw new NotFoundException("user not found");
         }
-        res.cookie('jwt', JwtToken, {
+        const jwtToken = await this.jwtService.sign(user)
+        res.cookie('jwt', jwtToken, {
           httpOnly: true,
           secure: this.configService.get('NODE_ENV') === 'PROD',
         //   sameSite: 'lax',
@@ -27,22 +26,20 @@ export class AuthentificationController {
         });
         return {message: "login success"}
     }
+    @UseGuards(AuthGuard('jwt'))
     @Get("/whoami")
     whoami(@Req() req: Request){
-        const jwtToken = req.cookies['jwt'];
-        if(!jwtToken){
-            throw new BadRequestException("jwt token not provided, try login in.")
-        }
-        const authentifiedUser = this.authentificationService.whoami(jwtToken)
-        if(!authentifiedUser){
+        const authenticatedUser = req.user;
+        if(!authenticatedUser){
             throw new NotFoundException("JWT not valid or expired")
         }
-        return authentifiedUser;
+        return authenticatedUser;
     }
     @Post("/logout")
     logout(){
         
     }
+    @UseGuards(AuthGuard('jwt'))
     @Post("/register")
     register(@Body() createUserDTO: CreateUserDTO){
         const createdUser = this.authentificationService.register(createUserDTO)

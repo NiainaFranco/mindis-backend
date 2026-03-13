@@ -13,7 +13,7 @@ export class AuthentificationService {
 
     }
     
-    async login(args: {email: string, password:string}){
+    async verifyUser(args: {email: string, password:string}){
         const {email, password} = args
         const user = await this.prisma.user.findUnique({
             where: {
@@ -24,18 +24,18 @@ export class AuthentificationService {
             return null;
         }
         const isPasswordCorrect = await bcrypt.compare(password, user.password);
-        return isPasswordCorrect ? await this.jwtService.signAsync({
-            email: user.email,
-            id: user.id,
-            role: user.role
-        } as AuthentifiedUserDto) : null;
+        return isPasswordCorrect ? user : null;
     }
     async whoami(args: {
         jwtToken: string
     }){
         const {jwtToken} = args
-        const authentifiedUser = this.jwtService.verifyAsync<AuthentifiedUserDto>(jwtToken);
-        return authentifiedUser;
+        const authentifiedUser = await this.jwtService.verifyAsync<AuthentifiedUserDto>(jwtToken);
+        return this.prisma.user.findUnique({
+            where: {
+                id: authentifiedUser.id
+            }
+        });
     }
     logout(){
 
