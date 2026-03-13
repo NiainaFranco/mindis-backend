@@ -1,7 +1,7 @@
-import { Body, Controller, Get, NotFoundException, Post, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Req, Res } from '@nestjs/common';
 import { AuthentificationService } from './authentification.service';
 import { LoginUserDto } from './dto/login-user.dto';
-import { type Response } from 'express';
+import { type Request, type Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 
 @Controller('authentification')
@@ -16,7 +16,7 @@ export class AuthentificationController {
             password: loginUserDto.password
         })
         if(!JwtToken){
-            throw new NotFoundException("User not found")
+            throw new NotFoundException("User not found.")
         }
         res.cookie('jwt', JwtToken, {
           httpOnly: true,
@@ -24,10 +24,19 @@ export class AuthentificationController {
         //   sameSite: 'lax',
           maxAge: 3600000,
         });
+        return {message: "login success"}
     }
     @Get("/whoami")
-    whoami(){
-        
+    whoami(@Req() req: Request){
+        const jwtToken = req.cookies['jwt'];
+        if(!jwtToken){
+            throw new BadRequestException("jwt token not provided, try login in.")
+        }
+        const authentifiedUser = this.authentificationService.whoami(jwtToken)
+        if(!authentifiedUser){
+            throw new NotFoundException("JWT not valid or expired")
+        }
+        return authentifiedUser;
     }
     @Post("/logout")
     logout(){

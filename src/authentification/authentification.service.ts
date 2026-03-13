@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as bcrypt from "bcrypt";
+import { AuthentifiedUserDTO } from './dto/authentified-user.dto';
 
 
 @Injectable()
@@ -25,10 +26,14 @@ export class AuthentificationService {
             email: user.email,
             id: user.id,
             role: user.role
-        }) : null;
+        } as AuthentifiedUserDTO) : null;
     }
-    whoami(){
-        
+    async whoami(args: {
+        jwtToken: string
+    }){
+        const {jwtToken} = args
+        const authentifiedUser = this.jwtService.verifyAsync<AuthentifiedUserDTO>(jwtToken);
+        return authentifiedUser;
     }
     logout(){
 
