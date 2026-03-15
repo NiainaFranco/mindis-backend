@@ -2,7 +2,6 @@ import { Strategy } from 'passport-local';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { AuthentificationService } from '../authentification.service';
-import { ConfigModule } from '@nestjs/config';
 import { AuthentifiedUserDto } from '../dto/authentified-user.dto';
 
 @Injectable()

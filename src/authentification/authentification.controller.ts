@@ -6,7 +6,7 @@ import { CreateUserDTO } from './dto/create-user.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { JwtService } from '@nestjs/jwt';
 
-@Controller('authentification')
+@Controller('auth')
 export class AuthentificationController {
     constructor(private authentificationService: AuthentificationService, private readonly configService: ConfigService, private jwtService:JwtService){ }
     
@@ -20,7 +20,7 @@ export class AuthentificationController {
         const jwtToken = this.jwtService.sign(user, {secret: this.configService.get("JWT_SECRET_KEY")})
         res.cookie('jwt', jwtToken, {
           httpOnly: true,
-          secure: this.configService.get('NODE_ENV') === 'PROD',
+        //   secure: this.configService.get('NODE_ENV') === 'PROD',
         //   sameSite: 'lax',
         //   maxAge: 3600000,
         });
