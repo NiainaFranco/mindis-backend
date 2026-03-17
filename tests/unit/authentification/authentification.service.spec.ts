@@ -7,9 +7,11 @@ import { AuthentificationService } from 'src/authentification/authentification.s
 import { PrismaService } from '@src/prisma/prisma.service';
 import { mockDeep } from "jest-mock-extended"
 import { ConfigServiceMock } from '../utils/config.service.mock';
+import { AuthentifiedUserDto } from '@src/authentification/dto/authentified-user.dto';
 
 describe('AuthentificationService', () => {
   let service: AuthentificationService;
+  let prismaService: PrismaService;
   const mockArgs = {
     email: "test@gmail.com",
     password: "myPassWord"
@@ -40,6 +42,7 @@ describe('AuthentificationService', () => {
       ],
     }).compile();
     service = module.get<AuthentificationService>(AuthentificationService);
+    prismaService = module.get<PrismaService>(PrismaService);
   });
 
   it('should be defined', async () => {
@@ -50,5 +53,22 @@ describe('AuthentificationService', () => {
     const actual = await service.verifyUser(mockArgs);
     expect(mockUserServiceValue.getUserByEmail).toHaveBeenCalledWith(mockArgs.email);
     expect(actual).toBe(mockReturnValue)
+  })
+  it('should return user based on provided userDTO', async ()=>{
+    prismaService.user.count = jest.fn().mockResolvedValue(1);
+    const user = {
+        email: "test@gmail.com",
+        role: Role.ADMIN,
+        id: "something"
+      }
+    const acual = await service.whoami({
+      decodedJwt: user
+    });
+    expect(prismaService.user.count).toHaveBeenCalledWith({
+      where: {
+        id: 'something',
+      },
+    });
+    expect(acual).toBe(user);
   })
 });
