@@ -20,6 +20,24 @@ describe('RibonColorService', () => {
 
     service = module.get<RibonColorService>(RibonColorService);
     prismaService = module.get<PrismaService>(PrismaService);
+    prismaService.ribonColor.update = jest.fn().mockImplementation(async (args: {
+            where: {
+                id: string
+            },
+            data: {
+                deletedAt:Date
+            }
+        })=>
+    {
+      if(args.where.id === "id"){
+        return {
+          name: "deletedColor",
+          color: "#fefefe",
+          id: "id",
+          deletedAt: args.data.deletedAt
+        }
+      }
+    })
     prismaService.ribonColor.upsert = jest.fn().mockImplementation(
       async (args: {
         where: {
@@ -84,7 +102,24 @@ describe('RibonColorService', () => {
   })
 
   it('should flag a ribon color as deleted', async ()=>{
-    
+    const ribonToDeleteId = "id"
+    const actual = await service.delete({
+      id: ribonToDeleteId,
+    });
+    expect(prismaService.ribonColor.update).toHaveBeenCalledWith({
+      where: {
+        id: ribonToDeleteId,
+      },
+      data: {
+        deletedAt: actual.deletedAt,
+      },
+    });
+    expect(actual).toEqual({
+      name: "deletedColor",
+      color: "#fefefe",
+      id: "id",
+      deletedAt: actual.deletedAt
+    })
   })
   
   it('should create a new ribon color', async ()=>{
