@@ -1,0 +1,82 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { RibonColorService } from '../../src/ribon-color/ribon-color.service';
+import { PrismaService } from '@src/prisma/prisma.service';
+import { mockDeep } from 'jest-mock-extended';
+import { RibonColor } from 'generated/prisma/browser';
+
+describe('RibonColorService', () => {
+  let service: RibonColorService;
+  let prismaService: PrismaService;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [RibonColorService, 
+        {
+          provide: PrismaService,
+          useValue: mockDeep<PrismaService>()
+        }
+      ],
+    }).compile();
+
+    service = module.get<RibonColorService>(RibonColorService);
+    prismaService = module.get<PrismaService>(PrismaService);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+  
+  it('should create a new ribon color', async ()=>{
+    const ribonColor = {
+      name: "my-color",
+      color: "#fefefe"
+    }
+    prismaService.ribonColor.upsert = jest.fn().mockImplementation(
+      async (args: {
+        where: {
+          id: string
+        },
+        create: {
+          name: string,
+          color: string
+        },
+        update: {
+          name: string,
+          color: string
+        }
+      }) => {
+        if (args.where.id === 'id') {
+          return {
+            name: args.update.name,
+            color: args.update.color,
+            id: args.where.id,
+          };
+        }
+        return {
+          name: args.create.name,
+          color: args.create.color,
+          id: 'new id',
+        };
+      },
+    );
+    const actual = await service.createOrUpdateRibonColorService(ribonColor);
+    expect(prismaService.ribonColor.upsert).toHaveBeenCalledWith({
+      where: {
+        id: undefined,
+      },
+      create: {
+        name: ribonColor.name,
+        color: ribonColor.color,
+      },
+      update: {
+        name: ribonColor.name,
+        color: ribonColor.color,
+      },
+    });
+    expect(actual).toEqual({
+      name: ribonColor.name,
+      color: ribonColor.color,
+      id: "new id"
+    });
+  })
+});
