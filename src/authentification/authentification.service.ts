@@ -21,6 +21,7 @@ export class AuthentificationService {
     if (!user) {
       return null;
     }
+    console.log(user)
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
     return isPasswordCorrect ? user : null;
   }

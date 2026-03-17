@@ -1,0 +1,54 @@
+import  bcrypt from 'bcrypt';
+import { Test, TestingModule } from '@nestjs/testing';
+import { UserService } from 'src/user/user.service';
+import { BCRYPT_SALT } from 'src/utils/usefull-variables.util';
+import { Role } from 'generated/prisma/enums';
+import { AuthentificationService } from 'src/authentification/authentification.service';
+import { PrismaService } from '@src/prisma/prisma.service';
+import { mockDeep } from "jest-mock-extended"
+import { ConfigServiceMock } from '../utils/config.service.mock';
+
+describe('AuthentificationService', () => {
+  let service: AuthentificationService;
+  const mockArgs = {
+    email: "test@gmail.com",
+    password: "myPassWord"
+  }
+  const mockReturnValue = {
+          id:"something", 
+          email: "test@gmail.com",
+          password: bcrypt.hashSync(mockArgs.password, BCRYPT_SALT),
+          role: Role.ADMIN
+  }
+  const mockUserServiceValue = {
+    getUserByEmail: jest.fn().mockResolvedValue(mockReturnValue),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      imports: [ConfigServiceMock],
+      providers: [
+        AuthentificationService,
+        {
+          provide: PrismaService,
+          useValue: mockDeep<PrismaService>(),
+        },
+        {
+          provide: UserService,
+          useValue: mockUserServiceValue,
+        },
+      ],
+    }).compile();
+    service = module.get<AuthentificationService>(AuthentificationService);
+  });
+
+  it('should be defined', async () => {
+    expect(service).toBeDefined();
+  });
+
+  it('should verify user by password and email', async ()=>{
+    const actual = await service.verifyUser(mockArgs);
+    expect(mockUserServiceValue.getUserByEmail).toHaveBeenCalledWith(mockArgs.email);
+    expect(actual).toBe(mockReturnValue)
+  })
+});
