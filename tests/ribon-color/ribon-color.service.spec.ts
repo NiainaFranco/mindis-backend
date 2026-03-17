@@ -20,21 +20,11 @@ describe('RibonColorService', () => {
 
     service = module.get<RibonColorService>(RibonColorService);
     prismaService = module.get<PrismaService>(PrismaService);
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-  
-  it('should create a new ribon color', async ()=>{
-    const ribonColor = {
-      name: "my-color",
-      color: "#fefefe"
-    }
     prismaService.ribonColor.upsert = jest.fn().mockImplementation(
       async (args: {
         where: {
           id: string
+          deletedAt: null | string
         },
         create: {
           name: string,
@@ -59,10 +49,54 @@ describe('RibonColorService', () => {
         };
       },
     );
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+  
+  it('should update a ribon color', async ()=>{
+    const ribonColor = {
+      name: "my-color",
+      color: "#fefefe",
+      id: "id"
+    }
+    const actual = await service.createOrUpdateRibonColorService(ribonColor);
+    expect(prismaService.ribonColor.upsert).toHaveBeenCalledWith({
+      where: {
+        id: ribonColor.id,
+        deletedAt: null
+      },
+      create: {
+        name: ribonColor.name,
+        color: ribonColor.color,
+      },
+      update: {
+        name: ribonColor.name,
+        color: ribonColor.color,
+      },
+    });
+    expect(actual).toEqual({
+      name: ribonColor.name,
+      color: ribonColor.color,
+      id: "id"
+    });
+  })
+
+  it('should flag a ribon color as deleted', async ()=>{
+    
+  })
+  
+  it('should create a new ribon color', async ()=>{
+    const ribonColor = {
+      name: "my-color",
+      color: "#fefefe"
+    }
     const actual = await service.createOrUpdateRibonColorService(ribonColor);
     expect(prismaService.ribonColor.upsert).toHaveBeenCalledWith({
       where: {
         id: undefined,
+        deletedAt: null
       },
       create: {
         name: ribonColor.name,

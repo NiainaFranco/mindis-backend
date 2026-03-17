@@ -14,7 +14,8 @@ export class RibonColorService {
         const {color, name, id} = args
         const createdRibonColor = await this.prisma.ribonColor.upsert({
             where: {
-                id: id
+                id: id,
+                deletedAt: null
             },
             create: {
                 color: color,
@@ -29,5 +30,18 @@ export class RibonColorService {
     }
     async getRibonColors(){
         
+    }
+    async delete(args: {
+        id: string
+    }){
+        const deleted = this.prisma.ribonColor.update({
+            where: {
+                id: args.id
+            },
+            data: {
+                deletedAt: new Date(Date.now())
+            }
+        })
+        return deleted;
     }
 }
