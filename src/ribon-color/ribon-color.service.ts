@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { PaginatorService } from '@src/paginator/paginator.service';
 import { PrismaService } from '@src/prisma/prisma.service';
+import { RibonColor } from 'generated/prisma/browser';
 
 @Injectable()
 export class RibonColorService {
-    constructor(private prisma: PrismaService){
+    constructor(private prisma: PrismaService, private paginatorService: PaginatorService){
 
     }
     async createOrUpdateRibonColorService(args: {
@@ -28,9 +30,17 @@ export class RibonColorService {
         })
         return createdRibonColor;
     }
-    async getRibonColors(){
-        
+    async getRibonColors(args: {page?: number, name?: string}){
+        const {page, name} = args
+       const paginate = this.paginatorService.getSearchPaginator(); 
+       const foundRibonColors = await paginate<RibonColor>(this.prisma,'RibonColor' , {
+        page: page,
+        searchValue: name,
+        searchColumns: ['name']
+       })
+       return foundRibonColors;
     }
+
     async delete(args: {
         id: string
     }){
