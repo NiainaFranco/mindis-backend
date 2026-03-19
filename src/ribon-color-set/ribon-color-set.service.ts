@@ -9,7 +9,7 @@ export class RibonColorSetService {
     private prisma: PrismaService,
     private paginator: PaginatorService,
   ) {}
-  async getRibonColorSets(args: { page: number; name: string }) {
+  async getRibonColorSets(args: { page: number; name?: string }) {
     const { page, name } = args;
     const paginate = this.paginator.getSearchPaginator();
     const foundRibonColorSet = await paginate(this.prisma, 'RibonColorSet', {
