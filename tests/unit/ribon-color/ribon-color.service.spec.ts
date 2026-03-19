@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { RibonColorService } from '../../src/ribon-color/ribon-color.service';
+import { RibonColorService } from '../../../src/ribon-color/ribon-color.service';
 import { PrismaService } from '@src/prisma/prisma.service';
 import { mockDeep } from 'jest-mock-extended';
 import { RibonColor } from 'generated/prisma/browser';

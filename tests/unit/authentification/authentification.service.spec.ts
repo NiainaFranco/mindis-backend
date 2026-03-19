@@ -7,7 +7,6 @@ import { AuthentificationService } from 'src/authentification/authentification.s
 import { PrismaService } from '@src/prisma/prisma.service';
 import { mockDeep } from "jest-mock-extended"
 import { ConfigServiceMock } from '../utils/config.service.mock';
-import { AuthentifiedUserDto } from '@src/authentification/dto/authentified-user.dto';
 
 describe('AuthentificationService', () => {
   let service: AuthentificationService;
