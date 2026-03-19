@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { RibonColorController } from './ribon-color.controller';
 
-@Module({})
+@Module({
+    controllers: [RibonColorController]
+})
 export class RibonColorModule {}

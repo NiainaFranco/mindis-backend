@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PaginatorService } from '@src/paginator/paginator.service';
 import { PrismaService } from '@src/prisma/prisma.service';
 import { RibonColor } from 'generated/prisma/browser';
@@ -14,12 +14,16 @@ export class RibonColorService {
         id?: string
     }){
         const {color, name, id} = args
+        if(!id && !(color && name)){
+            throw new BadRequestException("when creating name and color must be provided.");
+        }
         const createdRibonColor = await this.prisma.ribonColor.upsert({
             where: {
                 id: id,
                 deletedAt: null
             },
             create: {
+                id: undefined,
                 color: color,
                 name: name
             },
