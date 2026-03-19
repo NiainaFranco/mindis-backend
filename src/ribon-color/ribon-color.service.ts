@@ -36,7 +36,7 @@ export class RibonColorService {
     }
     async getRibonColors(args: {page?: number, name?: string}){
         const {page, name} = args
-       const paginate = this.paginatorService.getSearchPaginator(); 
+       const paginate = await this.paginatorService.getSearchPaginator(); 
        const foundRibonColors = await paginate<RibonColor>(this.prisma,'RibonColor' , {
         page: page,
         searchValue: name,
@@ -48,7 +48,7 @@ export class RibonColorService {
     async delete(args: {
         id: string
     }){
-        const deleted = this.prisma.ribonColor.update({
+        const deleted = await this.prisma.ribonColor.update({
             where: {
                 id: args.id
             },

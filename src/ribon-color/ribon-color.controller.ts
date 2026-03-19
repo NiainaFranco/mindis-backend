@@ -1,7 +1,7 @@
 import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { RibonColorService } from './ribon-color.service';
-import { RibonColorDto } from './dto/ribon-color.dto';
 import { AuthGuard } from '@nestjs/passport';
+import { CreateRibonColorDto } from './dto/create-ribon-color.dto';
 
 @Controller('ribon-color')
 @UseGuards(AuthGuard('jwt'))
@@ -10,7 +10,7 @@ export class RibonColorController {
 
     }
     @Post("/create-or-update")
-    async createOrUpdateRibonColor(@Body() ribonColor: RibonColorDto){
+    async createOrUpdateRibonColor(@Body() ribonColor: CreateRibonColorDto){
         const crupdatedRibonColor = await this.ribonColorService.createOrUpdateRibonColorService({
             name: ribonColor.name,
             color: ribonColor.color,

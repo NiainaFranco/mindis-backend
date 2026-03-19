@@ -1,6 +1,6 @@
 import { IsDefined, IsString, Matches } from "class-validator"
 
-export class RibonColorDto {
+export class CreateRibonColorDto {
     @IsString()
     id?: string
     @IsString()
