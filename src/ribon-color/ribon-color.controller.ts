@@ -1,8 +1,10 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { RibonColorService } from './ribon-color.service';
-import { RibonColorDto } from '@src/authentification/dto/ribon-color.dto';
+import { RibonColorDto } from './dto/ribon-color.dto';
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('ribon-color')
+@UseGuards(AuthGuard('jwt'))
 export class RibonColorController {
     constructor(private ribonColorService: RibonColorService){
 
@@ -15,5 +17,23 @@ export class RibonColorController {
             id: ribonColor.id
         })
         return crupdatedRibonColor;
+    }
+    @Delete("/delete/:id")
+    async flagRibonColorAsDeleted(@Param('id') id: string){
+        const flagedAsDeletedRibonColor = this.ribonColorService.delete({
+            id:id
+        })
+        return flagedAsDeletedRibonColor;
+    }
+    @Get("/get-all")
+    async getRibonColors(
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('name') name?: string
+    ){
+        const foundRibonColors = this.ribonColorService.getRibonColors({
+            page: page,
+            name: name
+        })
+        return foundRibonColors;
     }
 }
