@@ -41,11 +41,11 @@ export class AuthentificationController {
     }
     // @UseGuards(AuthGuard('jwt'))
     @Post("/register")
-    register(@Body() createUserDTO: CreateUserDTO){
-        const createdUser = this.authentificationService.register(createUserDTO)
+    async register(@Body() createUserDTO: CreateUserDTO){
+        const createdUser = await this.authentificationService.register(createUserDTO)
         if(!createdUser){
             throw new HttpException("could not create user, if this error occurs often, check on the devs.", 500)
         }
-        return createdUser;
+        return {message: "user created"};
     }
 }
