@@ -8,7 +8,6 @@ describe('PrismaService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      imports: [ConfigServiceMock],
       providers: [PrismaService],
     }).compile();
 

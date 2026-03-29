@@ -2,13 +2,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { RibonColorService } from '../../../src/ribon-color/ribon-color.service';
 import { PrismaService } from '@src/prisma/prisma.service';
 import { mockDeep } from 'jest-mock-extended';
-import { RibonColor } from 'generated/prisma/browser';
-import { PaginatorService } from '@src/paginator/paginator.service';
 
 describe('RibonColorService', () => {
   let service: RibonColorService;
   let prismaService: PrismaService;
-  let searchPaginatorFunction: jest.Mock = jest.fn();
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -16,16 +13,13 @@ describe('RibonColorService', () => {
         {
           provide: PrismaService,
           useValue: mockDeep<PrismaService>()
-        },
-        PaginatorService
+        }
       ],
     }).compile();
 
     service = module.get<RibonColorService>(RibonColorService);
     prismaService = module.get<PrismaService>(PrismaService);
-    const paginator = module.get<PaginatorService>(PaginatorService);
-    paginator.setSearchPaginator(searchPaginatorFunction)
-    prismaService.ribonColor.update = jest.fn().mockImplementation(async (args: {
+    prismaService.client.ribonColor.update = jest.fn().mockImplementation(async (args: {
             where: {
                 id: string
             },
@@ -43,7 +37,7 @@ describe('RibonColorService', () => {
         }
       }
     })
-    prismaService.ribonColor.upsert = jest.fn().mockImplementation(
+    prismaService.client.ribonColor.upsert = jest.fn().mockImplementation(
       async (args: {
         where: {
           id: string
@@ -77,17 +71,19 @@ describe('RibonColorService', () => {
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
-  it('should find a list of ribon color', async ()=>{
+  it('should find a list of ribon color', async () => {
     await service.getRibonColors({
       page: 1,
-      name: "something"
-    })
-    expect(searchPaginatorFunction).toHaveBeenCalledWith(prismaService, 'RibonColor', {
-      page: 1,
-      searchValue: "something",
-      searchColumns: ["name"]
-    })
-  })
+      name: 'something',
+    });
+    expect(prismaService.client.ribonColor.paginate).toHaveBeenCalledWith({
+      where: {
+        name: {
+          contains: 'something',
+        },
+      },
+    });
+  });
   
   it('should update a ribon color', async ()=>{
     const ribonColor = {
@@ -96,7 +92,7 @@ describe('RibonColorService', () => {
       id: "id"
     }
     const actual = await service.createOrUpdateRibonColorService(ribonColor);
-    expect(prismaService.ribonColor.upsert).toHaveBeenCalledWith({
+    expect(prismaService.client.ribonColor.upsert).toHaveBeenCalledWith({
       where: {
         id: ribonColor.id,
         deletedAt: null
@@ -122,7 +118,7 @@ describe('RibonColorService', () => {
     const actual = await service.delete({
       id: ribonToDeleteId,
     });
-    expect(prismaService.ribonColor.update).toHaveBeenCalledWith({
+    expect(prismaService.client.ribonColor.update).toHaveBeenCalledWith({
       where: {
         id: ribonToDeleteId,
       },
@@ -144,7 +140,7 @@ describe('RibonColorService', () => {
       color: "#fefefe"
     }
     const actual = await service.createOrUpdateRibonColorService(ribonColor);
-    expect(prismaService.ribonColor.upsert).toHaveBeenCalledWith({
+    expect(prismaService.client.ribonColor.upsert).toHaveBeenCalledWith({
       where: {
         id: undefined,
         deletedAt: null

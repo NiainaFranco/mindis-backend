@@ -54,7 +54,7 @@ describe('AuthentificationService', () => {
     expect(actual).toBe(mockReturnValue)
   })
   it('should return user based on provided userDTO', async ()=>{
-    prismaService.user.count = jest.fn().mockResolvedValue(1);
+    prismaService.client.user.count = jest.fn().mockResolvedValue(1);
     const user = {
         email: "test@gmail.com",
         role: Role.ADMIN,
@@ -63,7 +63,7 @@ describe('AuthentificationService', () => {
     const acual = await service.whoami({
       decodedJwt: user
     });
-    expect(prismaService.user.count).toHaveBeenCalledWith({
+    expect(prismaService.client.user.count).toHaveBeenCalledWith({
       where: {
         id: 'something',
       },
