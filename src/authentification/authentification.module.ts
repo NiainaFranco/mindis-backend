@@ -6,6 +6,7 @@ import { PrismaModule } from 'src/prisma/prisma.module';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JWTStrategy } from './strategies/jwt.strategy';
 import { PassportModule } from '@nestjs/passport';
+import { UserService } from '@src/user/user.service';
 
 
 @Module({
@@ -20,7 +21,7 @@ import { PassportModule } from '@nestjs/passport';
         PrismaModule,
         PassportModule,
     ],
-    providers:[AuthentificationService, LocalStrategy, JWTStrategy],
+    providers:[AuthentificationService, LocalStrategy, JWTStrategy, UserService],
     exports:[AuthentificationService, LocalStrategy, JWTStrategy]
 })
 export class AuthentificationModule {}

@@ -10,14 +10,14 @@ export class UserService {
         
     }
     async getUserByEmail(email: string){
-        return await this.prisma.user.findUnique({
+        return await this.prisma.client.user.findUnique({
             where: {
                 email: email
             }
         })
     }
     async getUserById(id: string){
-        return await this.prisma.user.findUnique({
+        return await this.prisma.client.user.findUnique({
             where: {
                 id:id 
             }
@@ -28,7 +28,7 @@ export class UserService {
     }){
         const { email, password, role} = args
         const cryptedPassword = await bcrypt.hash(password, BCRYPT_SALT);
-        const createdUser = await this.prisma.user.create({
+        const createdUser = await this.prisma.client.user.create({
           data: {
             email: email,
             password: cryptedPassword,

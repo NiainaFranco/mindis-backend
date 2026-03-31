@@ -1,4 +1,4 @@
-import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { RibonColorSetService } from './ribon-color-set.service';
 import { CreateRibonColorSetDto } from './dto/create-ribon-color-set.dto';
 import { UpdateRibonColorSetDto } from './dto/update-ribon-color-set.dto';
@@ -17,7 +17,7 @@ export class RibonColorSetController {
       });
     return createdRibonColorSet;
   }
-  @Post('/update')
+  @Patch('/update')
   async updateRibonColorset(@Body() ribonColorSet: UpdateRibonColorSetDto) {
     const updatedRibonColorSet =
       await this.ribonColorSetService.updateRibonColorSet({

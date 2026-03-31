@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { PaginatorService } from '@src/paginator/paginator.service';
 import { PrismaService } from '@src/prisma/prisma.service';
 import { RibonColor } from 'generated/prisma/browser';
 
@@ -7,22 +6,32 @@ import { RibonColor } from 'generated/prisma/browser';
 export class RibonColorSetService {
   constructor(
     private prisma: PrismaService,
-    private paginator: PaginatorService,
   ) {}
   async getRibonColorSets(args: { page: number; name?: string }) {
     const { page, name } = args;
-    const paginate = this.paginator.getSearchPaginator();
-    const foundRibonColorSet = await paginate(this.prisma, 'RibonColorSet', {
-      page: page,
-      searchColumns: ['name'],
-      searchValue: name,
-    });
-    return foundRibonColorSet;
+    const foundRibonColorSet = await this.prisma.client.ribonColorSet.paginate({
+      where: {
+        name: {
+          contains: name
+        },
+        deletedAt: null
+      },
+      include: {
+        ribonColors: true
+      }
+    }).withPages({
+      page: page
+    })
+
+    return {
+      data: foundRibonColorSet[0],
+      meta: foundRibonColorSet[1]
+    };
   }
 
   async deleteRibonColorsSet(args: { id: string }) {
     const { id } = args;
-    const flagedAsDeletedRibonColorSet = this.prisma.ribonColorSet.update({
+    const flagedAsDeletedRibonColorSet = this.prisma.client.ribonColorSet.update({
       where: {
         id: id,
       },
@@ -35,7 +44,7 @@ export class RibonColorSetService {
 
   async createRibonColorSet(args: { name: string; ribonColors: RibonColor[] }) {
     const { name, ribonColors } = args;
-    const createdRibonColorSet = await this.prisma.ribonColorSet.create({
+    const createdRibonColorSet = await this.prisma.client.ribonColorSet.create({
       data: {
         name: name,
         ribonColors: {
@@ -59,9 +68,10 @@ export class RibonColorSetService {
     ribonColors: RibonColor[];
   }) {
     const { id, name, ribonColors } = args;
-    const updatedRibonolorSet = await this.prisma.ribonColorSet.update({
+    const updatedRibonolorSet = await this.prisma.client.ribonColorSet.update({
       where: {
         id: id,
+        deletedAt: null
       },
       data: {
         name: name,

@@ -27,7 +27,7 @@ export class AuthentificationService {
   }
   async whoami(args: { decodedJwt: AuthentifiedUserDto }) {
     const { decodedJwt } = args;
-    const foundUser = await this.prisma.user.count({
+    const foundUser = await this.prisma.client.user.count({
       where: {
         id: decodedJwt.id,
       },
