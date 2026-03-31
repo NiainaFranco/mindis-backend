@@ -14,6 +14,12 @@ import { RibonColorModule } from './ribon-color/ribon-color.module';
 import { RibonColorSetController } from './ribon-color-set/ribon-color-set.controller';
 import { RibonColorSetModule } from './ribon-color-set/ribon-color-set.module';
 import { pagination } from 'prisma-extension-pagination';
+import { ProductController } from './product/product.controller';
+import { ProductService } from './product/product.service';
+import { ProductModule } from './product/product.module';
+import { ProductRibonColorPresentationController } from './product-ribon-color-presentation/product-ribon-color-presentation.controller';
+import { ProductRibonColorPresentationService } from './product-ribon-color-presentation/product-ribon-color-presentation.service';
+import { ProductRibonColorPresentationModule } from './product-ribon-color-presentation/product-ribon-color-presentation.module';
 
 @Module({
   imports: [
@@ -25,8 +31,10 @@ import { pagination } from 'prisma-extension-pagination';
     PrismaModule,
     RibonColorModule,
     RibonColorSetModule,
+    ProductModule,
+    ProductRibonColorPresentationModule,
   ],
-  controllers: [AppController, RibonColorController, RibonColorSetController],
+  controllers: [AppController, RibonColorController, RibonColorSetController, ProductController, ProductRibonColorPresentationController],
   providers: [
     PrismaService,
     AppService,
@@ -34,6 +42,8 @@ import { pagination } from 'prisma-extension-pagination';
     UserService,
     RibonColorService,
     RibonColorSetService,
+    ProductService,
+    ProductRibonColorPresentationService,
   ],
 })
 export class AppModule {}
