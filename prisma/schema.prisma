@@ -7,7 +7,6 @@ generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
   moduleFormat  = "cjs"
-  importFileExtension = "ts" 
 }
 
 datasource db {
@@ -31,9 +30,8 @@ model Order{
   name String
   contact String
   dueDate DateTime?
-  validationDate DateTime?
-  deliveryDate DateTime?
   location String
+  deliveredAt DateTime?
   updatedAt DateTime @default(now())
   createdAt DateTime @default(now())
   deletedAt DateTime?
@@ -49,7 +47,7 @@ model Product{
   updatedAt DateTime @default(now())
   createdAt DateTime @default(now())
   deletedAt DateTime?
-  productRibonColorPresentation ProductRibonColorPresentation[] @relation("productRibonColorPresentationHaveOneProduct")
+  productRibonColorPresentations ProductRibonColorPresentation[] @relation("productRibonColorPresentationHaveOneProduct")
 }
 
 model ProductOrder {
