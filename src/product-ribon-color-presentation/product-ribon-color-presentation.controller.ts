@@ -9,14 +9,17 @@ import {
   Patch,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateProductRibonColorPresentationDto } from './dto/create-product-ribon-color-presentation.dto';
 import { ProductRibonColorPresentationService } from './product-ribon-color-presentation.service';
 import { UpdateProductRibonColorPresentationDto } from './dto/update-product-ribon-color-presentation.dto';
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('product-ribon-color-presentation')
+@UseGuards(AuthGuard('jwt'))
 export class ProductRibonColorPresentationController {
   constructor(
     private productRibonColorPresentationService: ProductRibonColorPresentationService,

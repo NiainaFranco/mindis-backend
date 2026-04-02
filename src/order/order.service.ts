@@ -1,14 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@src/prisma/prisma.service';
 import { CreateProductOrderDto } from '@src/product-order/dto/create-product-order.dto';
-import { isContactValide } from '@src/utils/validate-contact.util';
+import { isContactValideFunction } from '@src/utils/validate-contact.util';
 
 @Injectable()
 export class OrderService {
   constructor(private prisma: PrismaService) {}
   async getOrders(args: { page: number; name: string; contact: string }) {
     const { name, page, contact } = args;
-    const isValid = isContactValide(contact);
+    const isValid = isContactValideFunction(contact);
     if (!isValid) {
       throw new BadRequestException(
         'contact must be standard numbers available in Madagascar.',
@@ -78,9 +78,9 @@ export class OrderService {
   }
   async updateOrder(args: {
     id: string;
-    contact: string;
-    location: string;
-    name: string;
+    contact?: string;
+    location?: string;
+    name?: string;
     dueDate?: Date;
   }) {
     const { id, contact, name, location, dueDate } = args;
