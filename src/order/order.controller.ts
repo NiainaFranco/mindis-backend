@@ -4,6 +4,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { GetOrderQueryDto } from './dto/get-order-query.dto';
 import { AuthGuard } from '@nestjs/passport';
+import { MarkOrderHasDeliveredDto } from './dto/mark-order-has-delivered.dto';
 
 @Controller('order')
 @UseGuards(AuthGuard('jwt'))
@@ -69,12 +70,14 @@ export class OrderController {
         return deletedOrder;
     }
     
-    @Post("/mark-has-delivered/:id")
+    @Patch("/mark-as-delivered")
     async markOrderAsDelivered(
-        @Param('id') id: string
+        @Body() orderInfo: MarkOrderHasDeliveredDto
     ){
         const deliveredOrder = await this.orderService.flagOrderAsDelivered({
-            id: id
+            id: orderInfo.id,
+            name: orderInfo.name,
+            contact: orderInfo.contact
         })
         return deliveredOrder;
     }

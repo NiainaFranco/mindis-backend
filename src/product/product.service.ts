@@ -43,7 +43,7 @@ export class ProductService {
         id: id,
       },
       include: {
-        productRibonColorPresentation: {
+        productRibonColorPresentations: {
           include: {
             ribonColorSet: {
               include: {
@@ -70,7 +70,7 @@ export class ProductService {
           },
         },
         include: {
-          productRibonColorPresentation: !simplified,
+          productRibonColorPresentations: !simplified,
         },
       })
       .withPages({

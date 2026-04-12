@@ -53,10 +53,12 @@ export class OrderService {
       },
     });
   }
-  async flagOrderAsDelivered(args: { id: string }) {
+  async flagOrderAsDelivered(args: { id: string, contact: string, name: string}) {
     return await this.prisma.client.order.update({
       where: {
         id: args.id,
+        contact: args.contact,
+        name: args.name,
         deletedAt: null,
         deliveredAt: null,
       },

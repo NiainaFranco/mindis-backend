@@ -12,7 +12,7 @@ function createPrismaClientInstance(connectionString: string) {
   return new PrismaClient({ adapter }).$extends(
     pagination({
       pages: {
-        limit: 10,
+        limit: 50,
       },
     }),
   );

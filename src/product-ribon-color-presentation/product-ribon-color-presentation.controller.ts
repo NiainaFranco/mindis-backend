@@ -42,7 +42,7 @@ export class ProductRibonColorPresentationController {
       await this.productRibonColorPresentationService.createProductRibonColorPresentation(
         {
           productId: ribonColorPresentation.productId,
-          ribonColorSetId: ribonColorPresentation.productColorSetId,
+          ribonColorSetId: ribonColorPresentation.ribonColorSetId,
           image: image,
         },
       );
@@ -74,7 +74,7 @@ export class ProductRibonColorPresentationController {
       await this.productRibonColorPresentationService.updateProductRibonColorPresentation(
         {
           id: ribonColorPresentation.id,
-          ribonColorSetId: ribonColorPresentation.productColorSetId,
+          ribonColorSetId: ribonColorPresentation.ribonColorSetId,
           image: image,
         },
       );

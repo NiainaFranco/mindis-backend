@@ -32,8 +32,8 @@ export class RibonColorService {
     });
     return createdRibonColor;
   }
-  async getRibonColors(args: { page?: number; name?: string }) {
-    const { page, name } = args;
+  async getRibonColors(args: { page?: number;perPage: number; name?: string }) {
+    const { page, name, perPage } = args;
     const foundRibonColors = await this.prisma.client.ribonColor
       .paginate({
         where: {
@@ -46,6 +46,8 @@ export class RibonColorService {
       })
       .withPages({
         page: page,
+        includePageCount: true,
+        limit: perPage
       });
     return {
       data: foundRibonColors[0],

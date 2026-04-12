@@ -7,5 +7,5 @@ export class CreateProductRibonColorPresentationDto {
     productId: string
     @IsDefined()
     @IsString()
-    productColorSetId: string
+    ribonColorSetId: string
 }

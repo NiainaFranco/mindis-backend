@@ -47,6 +47,7 @@ import { OrderModule } from './order/order.module';
     RibonColorSetService,
     ProductService,
     ProductRibonColorPresentationService,
+    OrderService
   ],
 })
 export class AppModule {}

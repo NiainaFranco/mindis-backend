@@ -38,11 +38,13 @@ export class RibonColorSetController {
   @Get('/get-all')
   async getRibonColorSets(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('perPage', new DefaultValuePipe(50), ParseIntPipe) perPage: number,
     @Query('name') name?: string,
   ) {
     const foundRibonColorSets = await this.ribonColorSetService.getRibonColorSets({
       page: page,
-      name: name
+      name: name,
+      perPage: perPage
     });
     return foundRibonColorSets;
   }
