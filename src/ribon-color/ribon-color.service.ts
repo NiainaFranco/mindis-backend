@@ -21,7 +21,6 @@ export class RibonColorService {
         deletedAt: null,
       },
       create: {
-        id: undefined,
         color: color,
         name: name,
       },
