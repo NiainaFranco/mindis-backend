@@ -76,7 +76,7 @@ export class RibonColorSetService {
         deletedAt: null
       },
       data: {
-        name: name,
+        name: (name.length === 0 || name === undefined || name === null) ? undefined : name,
         ribonColors: {
           set: ribonColors.map((i) => {
             return {

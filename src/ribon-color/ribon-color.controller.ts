@@ -32,7 +32,7 @@ export class RibonColorController {
         @Query('name') name?: string
     ){
         const foundRibonColors = this.ribonColorService.getRibonColors({
-            page: page,
+            page: page || 1,
             name: name,
             perPage: perPage
         })

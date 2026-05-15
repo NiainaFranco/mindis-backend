@@ -59,9 +59,10 @@ export class ProductService {
   async getProducts(args: {
     simplified? : boolean,
     page: number,
+    perPage: number,
     name: string
   }){
-    const { name, page, simplified } = args;
+    const { name, page, simplified, perPage } = args;
     const paginatedProducts = await this.prisma.client.product
       .paginate({
         where: {
@@ -75,6 +76,7 @@ export class ProductService {
       })
       .withPages({
         page: page,
+        limit: perPage
       });
     return {
       data: paginatedProducts[0],

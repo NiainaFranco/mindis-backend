@@ -62,6 +62,7 @@ export class ProductController {
     return await this.productService.getProducts({
       name: query.name,
       page: query.page,
+      perPage: query.perPage,
       simplified: query.simplified,
     });
   }
