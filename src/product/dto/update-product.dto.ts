@@ -1,4 +1,5 @@
-import { IsDefined, IsNumber, IsString } from "class-validator"
+import { Transform } from "class-transformer"
+import { IsDefined, IsNumber, IsNumberString, IsString } from "class-validator"
 
 export class UpdateProductDto {
    @IsDefined()
@@ -8,6 +9,6 @@ export class UpdateProductDto {
    description: string 
    @IsString()
    name: string
-   @IsNumber()
+   @Transform(({value})=>parseInt(value))
    price: number 
 }

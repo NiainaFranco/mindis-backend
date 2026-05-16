@@ -12,6 +12,7 @@ export class ProductService {
     thumbnail: Express.Multer.File;
   }) {
     const { description, name, price } = args;
+    console.log(price)
     return await this.prisma.client.product.create({
       data: {
         description: description,
